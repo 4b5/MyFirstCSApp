@@ -1,28 +1,27 @@
 ﻿using System.Collections.Generic;
-using System.IO;
+// 1. SQLiteを使うための呪文
+using Microsoft.Data.Sqlite;
 
-Console.WriteLine("Welcome to the Age Calculator!");
+Console.WriteLine("Welcome to the Age Calculator (DB Edition)!");
+
+// データベースファイルの場所
+string connectionString = "Data Source=age_data.db";
+
+// 2. アプリ起動時に「テーブル（表）」があるか確認し、なければ作る
+InitializeDatabase();
 
 List<int> ageHistory = new List<int>();
 
-
-// infinite loop (無限ループ)
 while (true)
 {
     Console.WriteLine("\n----------------------------------");
-    Console.WriteLine("Enter your birth year (or type 'exit' to quit):");
+    Console.WriteLine("Enter birth year (or type 'exit'):");
     
     string? input = Console.ReadLine();
 
-    // Check if user wants to quit
-    if (input == "exit")
-    {
-        Console.WriteLine("Goodbye! See you later.");
-        break; // Loopを脱出します
-    }
+    if (input == "exit") break;
 
     int birthYear;
-    // Try to parse the number
     bool isSuccess = int.TryParse(input, out birthYear);
 
     if (isSuccess)
@@ -31,44 +30,78 @@ while (true)
         Console.WriteLine("You are " + age + " years old.");
         ageHistory.Add(age);
 
-        SaveLog("Calculated: Born in " + birthYear + " -> Age " + age);
+        // 3. データベースに保存！
+        SaveToDatabase(birthYear, age);
     }
     else
     {
-        Console.WriteLine("That is not a valid number. Please try again.");
+        Console.WriteLine("Invalid number. Try again.");
     }
 }
 
 ShowResults(ageHistory);
 
+// ----------------------------------------------------
+// Methods
+// ----------------------------------------------------
+
 int CalculateAge(int year)
 {
-    int currentYear = 2025;
-    return currentYear - year;
+    return 2025 - year;
 }
 
 void ShowResults(List<int> history)
 {
-    // Summary (集計結果)
     Console.WriteLine("\n=== Session Summary ===");
-
-    Console.WriteLine("You calculated " + ageHistory.Count + " people.");
-
-    Console.Write("Ages: ");
-    // Show all ages in the list (リストの中身を全部表示)
-    foreach (int a in ageHistory)
-    {
-        Console.Write(a + ", ");
-    }
-    Console.WriteLine("\nGoodbye!");
+    Console.WriteLine("You calculated " + history.Count + " people.");
+    Console.WriteLine("Goodbye!");
 }
 
-void SaveLog(string text)
+// ★ DBの初期設定をするメソッド
+void InitializeDatabase()
 {
-    string filePath = "log.txt";
-    string textToSave = DateTime.Now + " | " + text + Environment.NewLine;
-    
-    File.AppendAllText(filePath, textToSave);
-    
-    Console.WriteLine(">> Log saved to " + filePath);
+    // 接続を開く
+    using (var connection = new SqliteConnection(connectionString))
+    {
+        connection.Open();
+
+        // SQLコマンド：テーブルを作成する（もし無ければ）
+        // id: 通し番号, year: 生まれた年, age: 年齢, created_at: 登録日時
+        var command = connection.CreateCommand();
+        command.CommandText = 
+        @"
+            CREATE TABLE IF NOT EXISTS history (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                year INTEGER,
+                age INTEGER,
+                created_at TEXT
+            );
+        ";
+        command.ExecuteNonQuery();
+    }
+}
+
+// ★ DBにデータを保存するメソッド
+void SaveToDatabase(int year, int age)
+{
+    using (var connection = new SqliteConnection(connectionString))
+    {
+        connection.Open();
+
+        var command = connection.CreateCommand();
+        // SQLコマンド：データを挿入する (INSERT)
+        command.CommandText = 
+        @"
+            INSERT INTO history (year, age, created_at)
+            VALUES ($year, $age, $date);
+        ";
+        
+        // データのセット（SQLインジェクション対策というセキュリティ技です）
+        command.Parameters.AddWithValue("$year", year);
+        command.Parameters.AddWithValue("$age", age);
+        command.Parameters.AddWithValue("$date", DateTime.Now.ToString());
+
+        command.ExecuteNonQuery();
+        Console.WriteLine(">> Saved to Database (age_data.db)");
+    }
 }
