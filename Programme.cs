@@ -1,4 +1,9 @@
-﻿Console.WriteLine("Welcome to the Age Calculator!");
+﻿using System.Collections.Generic;
+
+Console.WriteLine("Welcome to the Age Calculator!");
+
+List<int> ageHistory = new List<int>();
+
 
 // infinite loop (無限ループ)
 while (true)
@@ -23,9 +28,25 @@ while (true)
     {
         int age = 2025 - birthYear;
         Console.WriteLine("You are " + age + " years old.");
+
+        ageHistory.Add(age);
+
     }
     else
     {
         Console.WriteLine("That is not a valid number. Please try again.");
     }
 }
+
+// Summary (集計結果)
+Console.WriteLine("\n=== Session Summary ===");
+// Count shows how many items are in the list
+Console.WriteLine("You calculated " + ageHistory.Count + " people.");
+
+Console.Write("Ages: ");
+// Show all ages in the list (リストの中身を全部表示)
+foreach (int a in ageHistory)
+{
+    Console.Write(a + ", ");
+}
+Console.WriteLine("\nGoodbye!");
