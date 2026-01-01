@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.IO;
 
 Console.WriteLine("Welcome to the Age Calculator!");
 
@@ -28,9 +29,9 @@ while (true)
     {
         int age = CalculateAge(birthYear);
         Console.WriteLine("You are " + age + " years old.");
-
         ageHistory.Add(age);
 
+        SaveLog("Calculated: Born in " + birthYear + " -> Age " + age);
     }
     else
     {
@@ -60,4 +61,14 @@ void ShowResults(List<int> history)
         Console.Write(a + ", ");
     }
     Console.WriteLine("\nGoodbye!");
+}
+
+void SaveLog(string text)
+{
+    string filePath = "log.txt";
+    string textToSave = DateTime.Now + " | " + text + Environment.NewLine;
+    
+    File.AppendAllText(filePath, textToSave);
+    
+    Console.WriteLine(">> Log saved to " + filePath);
 }
