@@ -38,15 +38,20 @@ while (true)
     }
 }
 
-// Summary (集計結果)
-Console.WriteLine("\n=== Session Summary ===");
-// Count shows how many items are in the list
-Console.WriteLine("You calculated " + ageHistory.Count + " people.");
+ShowResults(ageHistory);
 
-Console.Write("Ages: ");
-// Show all ages in the list (リストの中身を全部表示)
-foreach (int a in ageHistory)
+void ShowResults(List<int> history)
 {
-    Console.Write(a + ", ");
+    // Summary (集計結果)
+    Console.WriteLine("\n=== Session Summary ===");
+
+    Console.WriteLine("You calculated " + ageHistory.Count + " people.");
+
+    Console.Write("Ages: ");
+    // Show all ages in the list (リストの中身を全部表示)
+    foreach (int a in ageHistory)
+    {
+        Console.Write(a + ", ");
+    }
+    Console.WriteLine("\nGoodbye!");
 }
-Console.WriteLine("\nGoodbye!");
