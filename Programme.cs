@@ -26,7 +26,7 @@ while (true)
 
     if (isSuccess)
     {
-        int age = 2025 - birthYear;
+        int age = CalculateAge(birthYear);
         Console.WriteLine("You are " + age + " years old.");
 
         ageHistory.Add(age);
@@ -39,6 +39,12 @@ while (true)
 }
 
 ShowResults(ageHistory);
+
+int CalculateAge(int year)
+{
+    int currentYear = 2025;
+    return currentYear - year;
+}
 
 void ShowResults(List<int> history)
 {
